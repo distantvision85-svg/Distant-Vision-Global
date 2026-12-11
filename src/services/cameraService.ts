@@ -1,0 +1,51 @@
+export interface LiveCamera {
+  id: string;
+  title: string;
+  url: string;
+  type: 'traffic' | 'weather' | 'landmark';
+  lat: number;
+  lng: number;
+  provider: string;
+}
+
+export const discoverLocalCameras = async (country: string, coords?: { lat: number, lng: number }): Promise<LiveCamera[]> => {
+  console.log(`[Visual Intel] Scouting live feeds for ${country}...`);
+
+  try {
+    const response = await fetch('/api/gemini/discover-cameras', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ country, coords }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const err: any = new Error(errorData.error || `Request failed with status ${response.status}`);
+      err.status = response.status;
+      throw err;
+    }
+
+    const data = await response.json();
+    const cameras: LiveCamera[] = Array.isArray(data.cameras) ? data.cameras : [];
+    return cameras;
+  } catch (error: any) {
+    if (error.status === 429 || (error.message && (error.message.includes('429') || error.message.includes('Quota exceeded')))) {
+      console.warn("[Local Cameras] Gemini API rate limit exceeded. Using fallback cameras.");
+    } else {
+      console.error("[Local Cameras] Camera discovery failed:", error.message || error);
+    }
+
+    // Fallback to some known global landmark cams if discovery fails
+    return [
+      {
+        id: 'ts-1',
+        title: 'Times Square South',
+        url: 'https://www.earthcam.com/usa/newyork/timessquare/?cam=tsrobo1',
+        type: 'landmark',
+        lat: 40.7580,
+        lng: -73.9855,
+        provider: 'EarthCam'
+      }
+    ];
+  }
+};
