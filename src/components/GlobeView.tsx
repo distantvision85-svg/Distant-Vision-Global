@@ -218,7 +218,7 @@ export default function GlobeView({
 
       // 4. Celestrak (Satellites) - 6s delay
       await new Promise(resolve => setTimeout(resolve, 3000));
-      fetchWithCache('/api/proxy/celestrak?GROUP=visual&FORMAT=tle', 'celestrak_tle', 86400000)
+      fetchWithCache('https://apps-backend-659234514529.us-west1.run.app/api/dvg/proxy/celestrak?GROUP=visual&FORMAT=tle', 'celestrak_tle', 86400000)
         .then(text => {
           if (typeof text !== 'string') {
             console.error("Celestrak data is not a string:", text);
@@ -288,7 +288,7 @@ export default function GlobeView({
 
       // 5. GDELT (News) - 15s delay
       await new Promise(resolve => setTimeout(resolve, 6000));
-      fetchWithCache('/api/proxy/gdelt', 'gdelt_events', 14400000)
+      fetchWithCache('https://apps-backend-659234514529.us-west1.run.app/api/dvg/proxy/gdelt', 'gdelt_events', 14400000)
         .then(data => {
           if (data && data.features) {
             const events = data.features.map((f: any) => {
@@ -375,7 +375,7 @@ export default function GlobeView({
     if (activeLayers.flights) {
       const fetchFlights = async () => {
         try {
-          const res = await fetch('/api/proxy/opensky');
+          const res = await fetch('https://apps-backend-659234514529.us-west1.run.app/api/dvg/proxy/opensky');
           if (!res.ok) throw new Error('Network response was not ok');
           const data = await res.json();
           if (data && data.states) {
@@ -460,7 +460,7 @@ export default function GlobeView({
     
     const fetchWeather = () => {
       if (activeLayers.weather) {
-        fetchWithCache('/api/proxy/rainviewer', 'rainviewer_meta', 60000)
+        fetchWithCache('https://apps-backend-659234514529.us-west1.run.app/api/dvg/proxy/rainviewer', 'rainviewer_meta', 60000)
           .then(data => {
             if (data && data.radar && data.radar.past && data.radar.past.length > 0) {
               const latest = data.radar.past[data.radar.past.length - 1];

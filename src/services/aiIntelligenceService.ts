@@ -16,7 +16,7 @@ export const triggerAIIntelligenceScan = async (onLog: (msg: string) => void): P
   onLog("Initializing Multi-Agent Intelligence System...");
 
   try {
-    const response = await fetch('/api/gemini/global-scan', {
+    const response = await fetch('https://apps-backend-659234514529.us-west1.run.app/api/dvg/gemini/global-scan', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
     });

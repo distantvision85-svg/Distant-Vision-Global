@@ -12,7 +12,7 @@ export const discoverLocalCameras = async (country: string, coords?: { lat: numb
   console.log(`[Visual Intel] Scouting live feeds for ${country}...`);
 
   try {
-    const response = await fetch('/api/gemini/discover-cameras', {
+    const response = await fetch('https://apps-backend-659234514529.us-west1.run.app/api/dvg/gemini/discover-cameras', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ country, coords }),

@@ -52,7 +52,7 @@ export async function analyzeRegion(countryName: string, forceAI = false): Promi
   console.log(`[Intelligence] Requesting Deep AI Analysis for ${countryName}`);
 
   try {
-    const response = await fetch('/api/gemini/analyze-region', {
+    const response = await fetch('https://apps-backend-659234514529.us-west1.run.app/api/dvg/gemini/analyze-region', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ countryName }),
