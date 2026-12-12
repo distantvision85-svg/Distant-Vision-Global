@@ -1,3 +1,18 @@
+const _dvgAuth = (): Record<string, string> => {
+  try {
+    for (const k of ['dvg_proxy_auth', 'insulation_pro_proxy_auth', 'aegis_paws_proxy_auth']) {
+      const v = localStorage.getItem(k);
+      if (v) return { Authorization: v };
+    }
+    const u = window.prompt('Cloud Run proxy username:');
+    if (!u) return {};
+    const p = window.prompt('Cloud Run proxy password:') || '';
+    const tok = `Basic ${btoa(`${u.trim()}:${p}`)}`;
+    localStorage.setItem('dvg_proxy_auth', tok);
+    return { Authorization: tok };
+  } catch { return {}; }
+};
+
 export interface ThreatAnalysis {
   threatLevel: 'Low' | 'Elevated' | 'High' | 'Critical';
   summary: string;
@@ -54,7 +69,7 @@ export async function analyzeRegion(countryName: string, forceAI = false): Promi
   try {
     const response = await fetch('https://apps-backend-659234514529.us-west1.run.app/api/dvg/gemini/analyze-region', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { "Content-Type": "application/json", ..._dvgAuth() },
       body: JSON.stringify({ countryName }),
     });
 
