@@ -145,13 +145,20 @@ export default function App() {
     }
   };
 
+  const threatTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  React.useEffect(() => {
+    return () => {
+      if (threatTimerRef.current) clearTimeout(threatTimerRef.current);
+    };
+  }, []);
+
   const handleSelectThreat = (threat: any) => {
     setSelectedCountry(null);
     setSelectedCoords(null);
     setSelectedThreat(threat);
     setIsLoading(true);
-    // Simulate loading threat data
-    setTimeout(() => {
+    if (threatTimerRef.current) clearTimeout(threatTimerRef.current);
+    threatTimerRef.current = setTimeout(() => {
       setIsLoading(false);
     }, 1500);
   };

@@ -421,7 +421,7 @@ export default function GlobeView({
             const headingRad = flight.heading * Math.PI / 180;
             const latRad = flight.lat * Math.PI / 180;
             let newLat = flight.lat + (dist * Math.cos(headingRad) / 111);
-            let newLng = flight.lng + (dist * Math.sin(headingRad) / (111 * Math.cos(latRad)));
+            let newLng = flight.lng + (dist * Math.sin(headingRad) / (111 * Math.max(Math.abs(Math.cos(latRad)), 1e-4)));
             let newHeading = flight.heading;
             
             if (newLat > 80) { newLat = 80; newHeading = 180 - newHeading; }
@@ -485,7 +485,7 @@ export default function GlobeView({
   // Global Air Quality (OpenAQ)
   useEffect(() => {
     if (activeLayers.aqi && aqiData.length === 0) {
-      fetchWithCache('https://api.openaq.org/v2/latest?limit=1000&has_geo=true', 'openaq_data', 3600000)
+      fetchWithCache('https://apps-backend-659234514529.us-west1.run.app/api/dvg/proxy/openaq', 'openaq_data_v3', 1800000)
         .then(data => {
           if (data && data.results) {
             const aqiPoints = data.results.map((res: any) => {

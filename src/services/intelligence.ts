@@ -1,13 +1,17 @@
-const _dvgAuth = (): Record<string, string> => {
+const _dvgAuth = (promptIfMissing = true): Record<string, string> => {
   try {
     for (const k of ['dvg_proxy_auth', 'insulation_pro_proxy_auth', 'aegis_paws_proxy_auth']) {
       const v = localStorage.getItem(k);
       if (v) return { Authorization: v };
     }
+    if (!promptIfMissing) return {};
     const u = window.prompt('Cloud Run proxy username:');
     if (!u) return {};
     const p = window.prompt('Cloud Run proxy password:') || '';
-    const tok = `Basic ${btoa(`${u.trim()}:${p}`)}`;
+    const bytes = new TextEncoder().encode(`${u.trim()}:${p}`);
+    let bin = '';
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    const tok = `Basic ${btoa(bin)}`;
     localStorage.setItem('dvg_proxy_auth', tok);
     return { Authorization: tok };
   } catch { return {}; }
@@ -73,6 +77,9 @@ export async function analyzeRegion(countryName: string, forceAI = false): Promi
       body: JSON.stringify({ countryName }),
     });
 
+    if (response.status === 401 || response.status === 403) {
+      try { localStorage.removeItem('dvg_proxy_auth'); } catch {}
+    }
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       const err: any = new Error(errorData.error || `Request failed with status ${response.status}`);
@@ -88,7 +95,11 @@ export async function analyzeRegion(countryName: string, forceAI = false): Promi
     };
 
     // Store in cache
-    localStorage.setItem(`ai_analysis_${countryName}`, JSON.stringify(analysis));
+    try {
+      localStorage.setItem(`ai_analysis_${countryName}`, JSON.stringify(analysis));
+    } catch (e) {
+      console.warn('[Intelligence] Failed to cache analysis:', e);
+    }
     return analysis;
   } catch (error: any) {
     if (error.status === 429 || (error.message && (error.message.includes('429') || error.message.includes('Quota exceeded')))) {
