@@ -225,7 +225,7 @@ export default function GlobeView({
             return;
           }
           const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
-          const sats = [];
+          const sats: Array<{ name: string; satrec: satellite.SatRec; country: string }> = [];
           for (let i = 0; i < lines.length; i += 3) {
             if (i + 2 < lines.length) {
               const name = lines[i];
@@ -393,7 +393,7 @@ export default function GlobeView({
         } catch (err) {
           isSimulatingFlightsRef.current = true;
           if (simulatedFlightsRef.current.length === 0) {
-            const newSimFlights = [];
+            const newSimFlights: Array<{ id: string; lat: number; lng: number; heading: number; speed: number; country: string }> = [];
             const countries = ['USA', 'UK', 'France', 'Germany', 'Japan', 'China', 'UAE', 'Canada', 'Australia', 'Brazil'];
             for (let i = 0; i < 1500; i++) {
               newSimFlights.push({
@@ -516,7 +516,7 @@ export default function GlobeView({
   useEffect(() => {
     if (activeLayers.marine && marineData.length === 0) {
       // Simulate shipping lanes since free global live AIS is not available
-      const ships = [];
+      const ships: Array<{ id: string; lat: number; lng: number; name: string; type: string }> = [];
       const lanes = [
         { start: [-74, 40], end: [-0.1, 51] }, // NY to London
         { start: [121, 31], end: [-118, 34] }, // Shanghai to LA
@@ -545,7 +545,7 @@ export default function GlobeView({
     if (activeLayers.dayNight) {
       const updateTerminator = () => {
         const now = new Date();
-        const points = [];
+        const points: [number, number][] = [];
         for (let lng = -180; lng <= 180; lng += 2) {
           const times = SunCalc.getTimes(now, 0, lng);
           // Very simplified terminator approximation

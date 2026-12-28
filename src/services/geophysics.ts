@@ -6,7 +6,7 @@ export interface GeoPoint {
 
 // Generate a Fibonacci sphere of points for even distribution
 export function generateFibonacciSphere(samples: number): {lat: number, lng: number}[] {
-  const points = [];
+  const points: { lat: number; lng: number }[] = [];
   const phi = Math.PI * (3 - Math.sqrt(5)); // golden angle
   for (let i = 0; i < samples; i++) {
     const y = 1 - (i / (samples - 1)) * 2; // y goes from 1 to -1
